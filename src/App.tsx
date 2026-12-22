@@ -4,7 +4,8 @@ import {Plus,Search,RefreshCw,Pencil,Home,Phone,Mail,MapPin,Users,CalendarDays,W
 import {createOwnerSupabaseClient} from './lib/supabase'
 import Scheduling from './components/Scheduling'
 import Billing from './components/Billing'
-import PropertyMap from './components/PropertyMap'\nimport Reports from './components/Reports'
+import PropertyMap from './components/PropertyMap'
+import Reports from './components/Reports'
 type C={id:string;first_name:string;last_name:string;phone:string|null;email:string|null;notes:string|null;status:string}
 type P={id:string;customer_id:string;address:string;city:string|null;state:string|null;zip_code:string|null;latitude:number|null;longitude:number|null;price_per_cut:number;lawn_size:number|null;notes:string|null;status:string}
 type J={id:string;property_id:string;scheduled_date:string;completed_date:string|null;status:string;price:number}
