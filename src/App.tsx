@@ -60,7 +60,7 @@ function Dashboard() {
           <div className="breadcrumb">Workspace <span>/</span> <strong>{section}</strong></div>
           <div className="topbar-right">
             <span className="today-label">Owner workspace</span>
-            <div className="user-menu"><UserButton afterSignOutUrl="/" /></div>
+            <div className="user-menu"><UserButton /></div>
           </div>
         </header>
 
