@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SignedIn, SignedOut, SignIn, UserButton, useUser } from '@clerk/clerk-react'
+import { Show, SignIn, UserButton, useUser } from '@clerk/react'
 import {
   ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
   CircleDollarSign, ClipboardList, Leaf, MapPin, Menu, Plus,
@@ -126,7 +126,7 @@ function Metric({ title, value, note, icon, tone }: { title: string; value: stri
 }
 
 function App() {
-  return <><SignedIn><Dashboard /></SignedIn><SignedOut><div className="signin-screen"><div className="signin-brand"><div className="brand-mark">5H</div><p className="eyebrow">QUALITY YOU CAN SEE</p><h1>Your business, in good hands.</h1><p>Sign in to manage your customers, properties, mowing schedule, and payments.</p></div><SignIn routing="hash" /></div></SignedOut></>
+  return <><Show when="signed-in"><Dashboard /></Show><Show when="signed-out"><div className="signin-screen"><div className="signin-brand"><div className="brand-mark">5H</div><p className="eyebrow">QUALITY YOU CAN SEE</p><h1>Your business, in good hands.</h1><p>Sign in to manage your customers, properties, mowing schedule, and payments.</p></div><SignIn routing="hash" /></div></Show></>
 }
 
 export default App
