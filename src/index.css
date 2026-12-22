@@ -106,3 +106,11 @@ h1,h2,p{margin-top:0}
 .menu-trigger,.mobile-close,.mobile-scrim{display:none}
 @media(max-width:1100px){.page-content{padding:32px 25px}.topbar{padding:0 25px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:1fr}.revenue-panel{min-height:250px}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%);transition:transform .2s ease;width:270px}.sidebar-open{transform:translateX(0)}.mobile-scrim{display:block;position:fixed;inset:0;background:#101b14a8;border:0;z-index:15}.mobile-close{display:grid;margin-left:auto}.main-area{margin-left:0}.topbar{height:61px;padding:0 16px}.menu-trigger{display:grid;color:#506052;margin-left:-7px}.breadcrumb{margin-right:auto;margin-left:8px}.today-label{display:none}.page-content{padding:27px 16px 35px}.welcome-row{align-items:flex-start;flex-direction:column;margin-bottom:20px}.welcome-row h1{font-size:25px}.welcome-row .primary-button{width:100%;justify-content:center}.metric-grid{gap:10px}.metric-card{padding:14px;min-height:122px}.metric-value{font-size:24px}.content-grid{gap:12px}.panel{padding:16px}.job-row{gap:9px}.job-info span{max-width:150px}.job-meta{gap:5px}.quick-actions{grid-template-columns:1fr;gap:8px;margin-top:23px}.quick-actions>div{grid-column:1}.action-card{padding:11px}.notice{align-items:flex-start}.signin-screen{flex-direction:column;gap:28px;padding:25px}.signin-brand{text-align:center}.signin-brand .brand-mark{margin:0 auto 18px}.signin-brand h1{font-size:28px}.setup-screen{padding:18px}.setup-card{padding:26px}.setup-card h1{font-size:28px}}
+
+.empty-state{min-height:205px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:18px}
+.empty-state-icon{width:42px;height:42px;border-radius:12px;background:#f0f5ec;color:#78916d;display:grid;place-items:center;margin-bottom:4px}
+.empty-state strong{font-size:12px;color:#405143}
+.empty-state>span{max-width:290px;font-size:10px;line-height:1.5;color:#98a199}
+.empty-state .text-button{margin-top:2px}
+.revenue-empty{height:154px;border-top:1px solid #edf0eb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#9aa99a}
+.revenue-empty span{max-width:230px;text-align:center;font-size:10px;line-height:1.5;color:#929c93}
