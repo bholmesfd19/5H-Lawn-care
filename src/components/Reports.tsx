@@ -42,7 +42,7 @@ export default function Reports({customers,properties,jobs,invoices,payments}:Pr
    existing.cuts+=1
    customerTotals.set(customer.id,existing)
   }
-  return {revenue,completed:completed.length,invoiced,outstanding,average:completed.length?revenue/completed.length:0,customers:[...customerTotals.values()].sort((a,b)=>b.revenue-a.revenue)}
+  return {revenue,completed:completed.length,invoiced,outstanding,average:completed.length?invoiced/completed.length:0,customers:[...customerTotals.values()].sort((a,b)=>b.revenue-a.revenue)}
  },[customers,properties,jobs,invoices,payments,month])
  const moveMonth=(amount:number)=>{const [y,m]=month.split('-').map(Number);setMonth(monthValue(new Date(y,m-1+amount,1)))}
  return <section className="reports-workspace">
@@ -58,10 +58,10 @@ export default function Reports({customers,properties,jobs,invoices,payments}:Pr
     {data.customers.length?<div className="report-customer-list">{data.customers.map((c,i)=><div className="report-customer-row" key={c.name}><span className="report-rank">{i+1}</span><div className="report-customer-name"><strong>{c.name}</strong><small>{c.cuts} {c.cuts===1?'completed cut':'completed cuts'}</small></div><strong className="report-customer-revenue">{money(c.revenue)}</strong></div>)}</div>:<div className="report-empty"><ChartNoAxesColumnIncreasing size={24}/><strong>No customer revenue yet</strong><span>Payments recorded during this month will appear here.</span></div>}
    </section>
    <section className="panel report-summary-panel"><div className="panel-heading"><div><p className="eyebrow">BUSINESS SNAPSHOT</p><h2>At a glance</h2></div></div>
-    <div className="report-summary-row"><span>Average collected per completed cut</span><strong>{money(data.average)}</strong></div>
+    <div className="report-summary-row"><span>Average invoice per completed cut</span><strong>{money(data.average)}</strong></div>
     <div className="report-summary-row"><span>Payments recorded</span><strong>{payments.filter(p=>(p.payment_date||'').startsWith(month)).length}</strong></div>
     <div className="report-summary-row"><span>Total customers</span><strong>{customers.length}</strong></div>
-    <div className="report-summary-row"><span>Active properties</span><strong>{properties.length}</strong></div>
+    <div className="report-summary-row"><span>Properties on file</span><strong>{properties.length}</strong></div>
     <p className="report-footnote">Revenue reflects payments received during the selected month. Outstanding balance reflects all open invoices as of today.</p>
    </section>
   </div>
