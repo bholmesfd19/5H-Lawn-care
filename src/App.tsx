@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { SignedIn, SignedOut, SignIn, UserButton, useUser } from '@clerk/clerk-react'
 import {
   ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
-  CircleDollarSign, ClipboardList, Clock3, Leaf, MapPin, Menu, Plus,
+  CircleDollarSign, ClipboardList, Leaf, MapPin, Menu, Plus,
   Scissors, Settings2, Sprout, Users, Wallet, X,
 } from 'lucide-react'
 
