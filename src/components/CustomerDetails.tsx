@@ -1,4 +1,4 @@
-import {ArrowLeft,CalendarDays,Clock3,MapPin,Phone,Mail,Wallet,Receipt,CheckCircle2,AlertCircle,Home,Pencil} from 'lucide-react'
+import {ArrowLeft,CalendarDays,Clock3,MapPin,Phone,Mail,Receipt,CheckCircle2,AlertCircle,Home,Pencil} from 'lucide-react'
 type C={id:string;first_name:string;last_name:string;phone:string|null;email:string|null;notes:string|null;status:string}
 type P={id:string;customer_id:string;address:string;city:string|null;state:string|null;zip_code:string|null;price_per_cut:number;notes:string|null;status:string}
 type J={id:string;property_id:string;scheduled_date:string;completed_date:string|null;status:string;price:number;service_notes?:string|null}
