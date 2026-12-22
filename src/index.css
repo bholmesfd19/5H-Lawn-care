@@ -160,3 +160,20 @@ h1,h2,p{margin-top:0}
 
 /* Invoices and payments */
 .billing-list{display:grid;gap:10px}.billing-card{background:#fff;border:1px solid #e8ece6;border-radius:11px;padding:15px;display:grid;gap:12px}.billing-main{display:flex;align-items:flex-start;gap:12px;min-width:0}.billing-icon{width:39px;height:39px;display:grid;place-items:center;flex-shrink:0;border-radius:10px;background:#edf4e8;color:#66815b}.billing-copy{display:grid;gap:6px;min-width:0;flex:1}.billing-copy>span,.billing-copy>small{font-size:10px;color:#89948b;line-height:1.4}.billing-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.billing-missing{display:grid;gap:12px;margin-bottom:17px}.billing-missing strong{font-size:13px;color:#354238}.billing-missing p{font-size:10px;color:#89948b;margin:5px 0 0}.billing-missing-list{display:grid;gap:8px}.billing-missing-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #edf0eb;padding-top:9px}.billing-missing-list span{font-size:10px;color:#647267}.payment-history{display:grid;gap:5px;border-top:1px solid #edf0eb;padding-top:10px}.payment-history span{font-size:10px;color:#829083}@media(max-width:700px){.billing-card{padding:12px}.billing-actions{justify-content:flex-start}.billing-actions button{flex:1;justify-content:center}.billing-missing-list>div{align-items:flex-start;flex-direction:column}}
+
+/* Dashboard command center */
+.dashboard-metrics .metric-card{min-height:142px}
+.dashboard-metrics .metric-value{font-size:25px}
+.dashboard-secondary-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:-3px 0 19px}
+.dashboard-secondary-metrics>div{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #e9ece7;border-radius:9px;padding:12px 15px}
+.dashboard-secondary-metrics strong{font-size:17px;color:#304433}
+.dashboard-secondary-metrics span{font-size:10px;color:#89948b}
+.dashboard-content-grid{align-items:start}
+.dashboard-empty{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8b998c;text-align:center}
+.dashboard-empty strong{font-size:12px;color:#405143}
+.dashboard-empty span,.dashboard-empty-copy{font-size:10px;color:#929c93}
+.dashboard-empty .text-button{margin-top:2px}
+.dashboard-side-panel .panel-heading{margin-bottom:10px}
+.dashboard-side-panel .recent-row:first-of-type{border-top:0}
+.quick-actions h2{font-size:16px;margin:0;color:#2c3a30}
+@media(max-width:700px){.dashboard-secondary-metrics{gap:7px}.dashboard-secondary-metrics>div{padding:11px 8px;align-items:flex-start;flex-direction:column;gap:4px}.dashboard-secondary-metrics strong{font-size:16px}.dashboard-secondary-metrics span{font-size:9px}.dashboard-metrics .metric-value{font-size:21px}}
