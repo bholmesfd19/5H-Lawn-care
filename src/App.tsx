@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { SignedIn, SignedOut, SignIn, UserButton, useAuth, useUser } from '@clerk/clerk-react'
+import { SignedIn, SignedOut, SignIn, UserButton, useUser } from '@clerk/clerk-react'
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
+  ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
   CircleDollarSign, ClipboardList, Clock3, Leaf, MapPin, Menu, Plus,
   Scissors, Settings2, Sprout, Users, Wallet, X,
 } from 'lucide-react'
-import { createOwnerSupabaseClient } from './lib/supabase'
 
 type Section = 'Overview' | 'Customers' | 'Properties' | 'Schedule' | 'Invoices' | 'Reports'
 
@@ -21,17 +20,7 @@ const navigation: { label: Section; icon: typeof Leaf }[] = [
 function Dashboard() {
   const [section, setSection] = useState<Section>('Overview')
   const [menuOpen, setMenuOpen] = useState(false)
-  const { getToken } = useAuth()
   const { user } = useUser()
-
-  // The client is created only after sign-in. Supabase receives the Clerk session
-  // token so the existing owner-only Row Level Security policies remain in force.
-  const connectDatabase = async () => {
-    const client = createOwnerSupabaseClient(() => getToken())
-    return client
-  }
-
-  void connectDatabase
 
   const firstName = user?.firstName || 'there'
 
@@ -48,7 +37,7 @@ function Dashboard() {
           {navigation.map(({ label, icon: Icon }) => (
             <button key={label} className={`nav-item ${section === label ? 'active' : ''}`} onClick={() => { setSection(label); setMenuOpen(false) }}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
-              {label === 'Schedule' && <span className="nav-count">3</span>}
+              
             </button>
           ))}
         </nav>
@@ -79,13 +68,13 @@ function Dashboard() {
           {section === 'Overview' ? (
             <>
               <div className="welcome-row">
-                <div><p className="eyebrow">MONDAY, YOUR BUSINESS IS IN MOTION</p><h1>Good evening, {firstName} <span>✳</span></h1><p className="subheading">Here’s what’s happening with 5H Lawn Care.</p></div>
+                <div><p className="eyebrow">YOUR BUSINESS AT A GLANCE</p><h1>Good evening, {firstName} <span>✳</span></h1><p className="subheading">Here’s what’s happening with 5H Lawn Care.</p></div>
                 <button className="primary-button" onClick={() => setSection('Customers')}><Plus size={17} /> Add a customer</button>
               </div>
 
               <section className="metric-grid" aria-label="Business overview">
                 <Metric title="Active customers" value="—" note="Connect your customer list" icon={<Users size={18} />} tone="green" />
-                <Metric title="Jobs coming up" value="3" note="Ready for your schedule" icon={<CalendarDays size={18} />} tone="blue" />
+                <Metric title="Jobs coming up" value="—" note="Connect your schedule" icon={<CalendarDays size={18} />} tone="blue" />
                 <Metric title="Cuts completed" value="—" note="This month" icon={<Scissors size={18} />} tone="amber" />
                 <Metric title="Outstanding" value="$—" note="Invoices to collect" icon={<CircleDollarSign size={18} />} tone="rose" />
               </section>
@@ -93,21 +82,18 @@ function Dashboard() {
               <div className="content-grid">
                 <section className="panel schedule-panel">
                   <div className="panel-heading"><div><p className="eyebrow">YOUR ROUTE</p><h2>Upcoming jobs</h2></div><button className="text-button" onClick={() => setSection('Schedule')}>View schedule <ArrowRight size={15} /></button></div>
-                  <div className="job-list">
-                    <Job day="MON" date="22" name="Sample property" address="Customer address will appear here" time="8:00 AM" tag="Upcoming" />
-                    <Job day="TUE" date="23" name="Sample property" address="Customer address will appear here" time="9:30 AM" tag="Upcoming" />
-                    <Job day="WED" date="24" name="Sample property" address="Customer address will appear here" time="8:30 AM" tag="Upcoming" />
+                  <div className="empty-state">
+                    <div className="empty-state-icon"><CalendarDays size={20} /></div>
+                    <strong>Your route starts here.</strong>
+                    <span>Add customers and properties, then schedule your first mowing job.</span>
+                    <button className="text-button" onClick={() => setSection('Schedule')}>Open schedule <ArrowRight size={15} /></button>
                   </div>
-                  <div className="panel-footer"><Clock3 size={15} /> Your real mowing schedule will show here after setup.</div>
                 </section>
 
                 <section className="panel revenue-panel">
                   <div className="panel-heading"><div><p className="eyebrow">KEEPING TRACK</p><h2>Revenue snapshot</h2></div><span className="period-pill">This month <ChevronDown size={13} /></span></div>
                   <div className="revenue-total">$—</div><p className="muted-copy">Revenue will calculate from recorded payments.</p>
-                  <div className="revenue-chart" aria-label="Revenue chart placeholder">
-                    {[34, 48, 39, 62, 47, 74, 54, 86, 60, 77, 51, 92].map((height, index) => <div key={index} className="chart-column"><span style={{ height: `${height}%` }} /></div>)}
-                  </div>
-                  <div className="chart-labels"><span>Week 1</span><span>Week 2</span><span>Week 3</span><span>Week 4</span></div>
+                  <div className="revenue-empty"><CircleDollarSign size={22} /><span>Payment activity will appear here once you start recording payments.</span></div>
                   <div className="revenue-note"><ArrowUpRight size={15} /> <span>Once payments are entered, this chart will reflect your actual revenue.</span></div>
                 </section>
               </div>
@@ -137,10 +123,6 @@ function Dashboard() {
 
 function Metric({ title, value, note, icon, tone }: { title: string; value: string; note: string; icon: React.ReactNode; tone: string }) {
   return <article className="metric-card"><div className="metric-top"><span>{title}</span><span className={`metric-icon ${tone}`}>{icon}</span></div><div className="metric-value">{value}</div><p>{note}</p></article>
-}
-
-function Job({ day, date, name, address, time, tag }: { day: string; date: string; name: string; address: string; time: string; tag: string }) {
-  return <div className="job-row"><div className="date-tile"><span>{day}</span><strong>{date}</strong></div><div className="job-info"><strong>{name}</strong><span><MapPin size={13} /> {address}</span></div><div className="job-meta"><span className="job-time">{time}</span><span className="job-tag">{tag}</span></div></div>
 }
 
 function App() {
