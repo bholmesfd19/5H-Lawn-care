@@ -1,132 +1,43 @@
-import { useState } from 'react'
-import { Show, SignIn, UserButton, useUser } from '@clerk/react'
-import {
-  ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown,
-  CircleDollarSign, ClipboardList, Leaf, MapPin, Menu, Plus,
-  Scissors, Settings2, Sprout, Users, Wallet, X,
-} from 'lucide-react'
-
-type Section = 'Overview' | 'Customers' | 'Properties' | 'Schedule' | 'Invoices' | 'Reports'
-
-const navigation: { label: Section; icon: typeof Leaf }[] = [
-  { label: 'Overview', icon: Sprout },
-  { label: 'Customers', icon: Users },
-  { label: 'Properties', icon: MapPin },
-  { label: 'Schedule', icon: CalendarDays },
-  { label: 'Invoices', icon: Wallet },
-  { label: 'Reports', icon: ClipboardList },
-]
-
-function Dashboard() {
-  const [section, setSection] = useState<Section>('Overview')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const { user } = useUser()
-
-  const firstName = user?.firstName || 'there'
-
-  return (
-    <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
-        <div className="brand">
-          <div className="brand-mark">5H</div>
-          <div><strong>5H Lawn Care</strong><span>BUSINESS MANAGER</span></div>
-          <button className="icon-button mobile-close" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={19} /></button>
-        </div>
-        <div className="nav-label">WORKSPACE</div>
-        <nav className="nav-list">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-item ${section === label ? 'active' : ''}`} onClick={() => { setSection(label); setMenuOpen(false) }}>
-              <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
-              
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon"><Leaf size={17} /></div>
-            <strong>Growing something good.</strong>
-            <p>Keep your routes organized and your business moving.</p>
-          </div>
-          <button className="nav-item settings-item" onClick={() => setSection('Reports')}><Settings2 size={18} /><span>Settings</span></button>
-          <div className="sidebar-foot">QUALITY YOU CAN SEE <span>•</span> EST. 5H</div>
-        </div>
-      </aside>
-
-      {menuOpen && <button className="mobile-scrim" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
-
-      <main className="main-area">
-        <header className="topbar">
-          <button className="icon-button menu-trigger" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Menu size={21} /></button>
-          <div className="breadcrumb">Workspace <span>/</span> <strong>{section}</strong></div>
-          <div className="topbar-right">
-            <span className="today-label">Owner workspace</span>
-            <div className="user-menu"><UserButton /></div>
-          </div>
-        </header>
-
-        <div className="page-content">
-          {section === 'Overview' ? (
-            <>
-              <div className="welcome-row">
-                <div><p className="eyebrow">YOUR BUSINESS AT A GLANCE</p><h1>Good evening, {firstName} <span>✳</span></h1><p className="subheading">Here’s what’s happening with 5H Lawn Care.</p></div>
-                <button className="primary-button" onClick={() => setSection('Customers')}><Plus size={17} /> Add a customer</button>
-              </div>
-
-              <section className="metric-grid" aria-label="Business overview">
-                <Metric title="Active customers" value="—" note="Connect your customer list" icon={<Users size={18} />} tone="green" />
-                <Metric title="Jobs coming up" value="—" note="Connect your schedule" icon={<CalendarDays size={18} />} tone="blue" />
-                <Metric title="Cuts completed" value="—" note="This month" icon={<Scissors size={18} />} tone="amber" />
-                <Metric title="Outstanding" value="$—" note="Invoices to collect" icon={<CircleDollarSign size={18} />} tone="rose" />
-              </section>
-
-              <div className="content-grid">
-                <section className="panel schedule-panel">
-                  <div className="panel-heading"><div><p className="eyebrow">YOUR ROUTE</p><h2>Upcoming jobs</h2></div><button className="text-button" onClick={() => setSection('Schedule')}>View schedule <ArrowRight size={15} /></button></div>
-                  <div className="empty-state">
-                    <div className="empty-state-icon"><CalendarDays size={20} /></div>
-                    <strong>Your route starts here.</strong>
-                    <span>Add customers and properties, then schedule your first mowing job.</span>
-                    <button className="text-button" onClick={() => setSection('Schedule')}>Open schedule <ArrowRight size={15} /></button>
-                  </div>
-                </section>
-
-                <section className="panel revenue-panel">
-                  <div className="panel-heading"><div><p className="eyebrow">KEEPING TRACK</p><h2>Revenue snapshot</h2></div><span className="period-pill">This month <ChevronDown size={13} /></span></div>
-                  <div className="revenue-total">$—</div><p className="muted-copy">Revenue will calculate from recorded payments.</p>
-                  <div className="revenue-empty"><CircleDollarSign size={22} /><span>Payment activity will appear here once you start recording payments.</span></div>
-                  <div className="revenue-note"><ArrowUpRight size={15} /> <span>Once payments are entered, this chart will reflect your actual revenue.</span></div>
-                </section>
-              </div>
-
-              <section className="quick-actions">
-                <div><p className="eyebrow">MAKE IT HAPPEN</p><h2>Quick actions</h2></div>
-                <button className="action-card" onClick={() => setSection('Customers')}><span className="action-icon green-bg"><Users size={19} /></span><span><strong>Add customer</strong><small>Save a new customer</small></span><ArrowRight size={17} /></button>
-                <button className="action-card" onClick={() => setSection('Properties')}><span className="action-icon blue-bg"><MapPin size={19} /></span><span><strong>Add property</strong><small>Save a lawn address</small></span><ArrowRight size={17} /></button>
-                <button className="action-card" onClick={() => setSection('Schedule')}><span className="action-icon amber-bg"><CalendarDays size={19} /></span><span><strong>Schedule a job</strong><small>Plan your next cut</small></span><ArrowRight size={17} /></button>
-              </section>
-              <div className="notice"><div className="notice-check"><Check size={15} /></div><span><strong>Your workspace is ready for its next step.</strong> This is the starting dashboard. Customer records, scheduling, invoices, and reports will be connected in upcoming milestones.</span></div>
-            </>
-          ) : (
-            <div className="coming-soon panel">
-              <div className="coming-icon"><Sprout size={24} /></div>
-              <p className="eyebrow">5H LAWN CARE</p>
-              <h1>{section}</h1>
-              <p>This section is part of the build plan. We’ll connect it to your existing Supabase database in the next milestones.</p>
-              <button className="primary-button" onClick={() => setSection('Overview')}>Back to overview <ArrowRight size={16} /></button>
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
-  )
+import {useCallback,useEffect,useMemo,useState} from 'react'
+import {Show,SignIn,UserButton,useAuth,useUser} from '@clerk/react'
+import {Plus,Search,RefreshCw,Pencil,Home,Phone,Mail,MapPin,Users,CalendarDays,Wallet,ClipboardList,Sprout,Leaf,Settings2,Menu,X,Check,Save} from 'lucide-react'
+import {createOwnerSupabaseClient} from './lib/supabase'
+type C={id:string;first_name:string;last_name:string;phone:string|null;email:string|null;notes:string|null;status:string}
+type P={id:string;customer_id:string;address:string;city:string|null;state:string|null;zip_code:string|null;price_per_cut:number;lawn_size:number|null;notes:string|null;status:string}
+type S='Overview'|'Customers'|'Properties'|'Schedule'|'Invoices'|'Reports'
+const ec={first_name:'',last_name:'',phone:'',email:'',notes:'',status:'active'},ep={customer_id:'',address:'',city:'',state:'MS',zip_code:'',price_per_cut:'',lawn_size:'',notes:'',status:'active'}
+function Dashboard(){
+ const [page,setPage]=useState<S>('Overview'),[cs,setCs]=useState<C[]>([]),[ps,setPs]=useState<P[]>([]),[busy,setBusy]=useState(true),[saving,setSaving]=useState(false),[err,setErr]=useState(''),[msg,setMsg]=useState(''),[q,setQ]=useState(''),[cOpen,setCO]=useState(false),[pOpen,setPO]=useState(false),[ce,setCE]=useState<C|null>(null),[pe,setPE]=useState<P|null>(null),[cf,setCF]=useState(ec),[pf,setPF]=useState(ep),[mobile,setMobile]=useState(false)
+ const {getToken,userId}=useAuth(),{user}=useUser(),db=useMemo(()=>createOwnerSupabaseClient(()=>getToken()),[getToken])
+ const load=useCallback(async()=>{setBusy(true);setErr('');const [c,p]=await Promise.all([db.from('customers').select('*').order('created_at',{ascending:false}),db.from('properties').select('*').order('created_at',{ascending:false})]);if(c.error)setErr(c.error.message);else setCs((c.data||[]) as C[]);if(p.error)setErr(p.error.message);else setPs((p.data||[]) as P[]);setBusy(false)},[db])
+ useEffect(()=>{void load()},[load])
+ const go=(s:S)=>{setPage(s);setQ('');setMsg('');setErr('');setMobile(false)}
+ const name=(id:string)=>{const c=cs.find(x=>x.id===id);return c?c.first_name+' '+c.last_name:'Unknown customer'}
+ const fc=cs.filter(c=>(c.first_name+' '+c.last_name+' '+(c.phone||'')+' '+(c.email||'')).toLowerCase().includes(q.toLowerCase()))
+ const fp=ps.filter(p=>(p.address+' '+(p.city||'')+' '+name(p.customer_id)).toLowerCase().includes(q.toLowerCase()))
+ const openC=(c?:C)=>{setCE(c||null);setCF(c?{first_name:c.first_name,last_name:c.last_name,phone:c.phone||'',email:c.email||'',notes:c.notes||'',status:c.status}:ec);setCO(true)}
+ const openP=(p?:P)=>{setPE(p||null);setPF(p?{customer_id:p.customer_id,address:p.address,city:p.city||'',state:p.state||'MS',zip_code:p.zip_code||'',price_per_cut:String(p.price_per_cut),lawn_size:p.lawn_size==null?'':String(p.lawn_size),notes:p.notes||'',status:p.status}:{...ep,customer_id:cs[0]?.id||''});setPO(true)}
+ async function saveC(e:React.FormEvent){e.preventDefault();if(!userId)return;setSaving(true);const v={...cf,phone:cf.phone||null,email:cf.email||null,notes:cf.notes||null};const r=ce?await db.from('customers').update(v).eq('id',ce.id):await db.from('customers').insert({...v,owner_id:userId});if(r.error)setErr(r.error.message);else{setCO(false);setMsg(ce?'Customer updated.':'Customer added.');await load()}setSaving(false)}
+ async function saveP(e:React.FormEvent){e.preventDefault();if(!userId)return;setSaving(true);const v={customer_id:pf.customer_id,address:pf.address.trim(),city:pf.city||null,state:pf.state||null,zip_code:pf.zip_code||null,price_per_cut:Number(pf.price_per_cut),lawn_size:pf.lawn_size?Number(pf.lawn_size):null,notes:pf.notes||null,status:pf.status};const r=pe?await db.from('properties').update(v).eq('id',pe.id):await db.from('properties').insert({...v,owner_id:userId});if(r.error)setErr(r.error.message);else{setPO(false);setMsg(pe?'Property updated.':'Property added.');await load()}setSaving(false)}
+ async function toggle(t:'customers'|'properties',x:C|P){const r=await db.from(t).update({status:x.status==='active'?'inactive':'active'}).eq('id',x.id);if(r.error)setErr(r.error.message);else{setMsg('Status updated.');await load()}}
+ const nav:[S,any][]=[['Overview',Sprout],['Customers',Users],['Properties',MapPin],['Schedule',CalendarDays],['Invoices',Wallet],['Reports',ClipboardList]]
+ return <div className="app-shell"><aside className={'sidebar '+(mobile?'sidebar-open':'')}><div className="brand"><div className="brand-mark">5H</div><div><strong>5H Lawn Care</strong><span>BUSINESS MANAGER</span></div><button className="icon-button mobile-close" onClick={()=>setMobile(false)}><X size={18}/></button></div><div className="nav-label">WORKSPACE</div><nav className="nav-list">{nav.map(([s,I])=><button key={s} className={'nav-item '+(page===s?'active':'')} onClick={()=>go(s)}><I size={18}/><span>{s}</span></button>)}</nav><div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><Leaf size={17}/></div><strong>Growing something good.</strong><p>Keep your routes organized and your business moving.</p></div><button className="nav-item" onClick={()=>go('Reports')}><Settings2 size={18}/>Settings</button><div className="sidebar-foot">QUALITY YOU CAN SEE • EST. 5H</div></div></aside>{mobile&&<button className="mobile-scrim" onClick={()=>setMobile(false)}/>}<main className="main-area"><header className="topbar"><button className="icon-button menu-trigger" onClick={()=>setMobile(true)}><Menu size={21}/></button><div className="breadcrumb">Workspace / <strong>{page}</strong></div><div className="topbar-right"><span className="today-label">Owner workspace</span><UserButton/></div></header><div className="page-content">
+ {err&&<div className="app-alert error-alert">{err}<button onClick={()=>setErr('')}><X size={15}/></button></div>}{msg&&<div className="app-alert success-alert"><Check size={15}/>{msg}<button onClick={()=>setMsg('')}><X size={15}/></button></div>}
+ {page==='Overview'&&<><div className="welcome-row"><div><p className="eyebrow">YOUR BUSINESS AT A GLANCE</p><h1>Good evening, {user?.firstName||'there'} ✳</h1><p className="subheading">Here’s what’s happening with 5H Lawn Care.</p></div><button className="primary-button" onClick={()=>{go('Customers');openC()}}><Plus size={16}/> Add a customer</button></div><section className="metric-grid"><Metric title="Active customers" value={busy?'…':String(cs.filter(c=>c.status==='active').length)} note="Your customer list"/><Metric title="Active properties" value={busy?'…':String(ps.filter(p=>p.status==='active').length)} note="Lawns on your books"/><Metric title="Total customers" value={busy?'…':String(cs.length)} note="Including inactive"/><Metric title="Total properties" value={busy?'…':String(ps.length)} note="All saved properties"/></section><div className="content-grid"><section className="panel"><div className="panel-heading"><div><p className="eyebrow">CUSTOMER MANAGEMENT</p><h2>Recently added customers</h2></div><button className="text-button" onClick={()=>go('Customers')}>View customers →</button></div>{busy?'Loading…':cs.length?cs.slice(0,5).map(c=><div className="recent-row" key={c.id}><span className="avatar-initials">{c.first_name[0]}{c.last_name[0]}</span><div><strong>{c.first_name} {c.last_name}</strong><small>{c.phone||c.email||'No contact details'}</small></div><Status status={c.status}/></div>):<Empty title="Your customer list starts here" detail="Add your first customer to get started." onAdd={()=>{go('Customers');openC()}}/>}</section><section className="panel"><p className="eyebrow">PROPERTY MANAGEMENT</p><h2>Your properties</h2><div className="revenue-total">{busy?'…':ps.filter(p=>p.status==='active').length}</div><p className="muted-copy">Active lawn properties</p><p className="muted-copy">Each property stores its address, mowing price, lawn size, and service notes.</p><button className="text-button" onClick={()=>go('Properties')}>Manage properties →</button></section></div></>}
+ {page==='Customers'&&<><Heading title="Customers" detail="Contact details and customer notes in one place." action={()=>openC()}/><Toolbar q={q} setQ={setQ} load={load}/>{busy?'Loading customers…':fc.length?<div className="record-list">{fc.map(c=><article className="record-card" key={c.id}><div className="record-main"><span className="avatar-initials">{c.first_name[0]}{c.last_name[0]}</span><div className="record-copy"><div className="record-title"><h3>{c.first_name} {c.last_name}</h3><Status status={c.status}/></div><div className="record-meta">{c.phone&&<span><Phone size={13}/>{c.phone}</span>}{c.email&&<span><Mail size={13}/>{c.email}</span>}<span><Home size={13}/>{ps.filter(p=>p.customer_id===c.id).length} properties</span></div>{c.notes&&<p className="record-notes">{c.notes}</p>}</div></div><div className="record-actions"><button className="secondary-button" onClick={()=>openC(c)}><Pencil size={13}/> Edit</button><button className="secondary-button" onClick={()=>void toggle('customers',c)}>{c.status==='active'?'Deactivate':'Reactivate'}</button></div></article>)}</div>:<Empty title="No customers found" detail="Add a customer or change your search." onAdd={()=>openC()}/>}</>}
+ {page==='Properties'&&<><Heading title="Properties" detail="Addresses, price per cut, and service instructions." action={()=>openP()} disabled={!cs.length}/><Toolbar q={q} setQ={setQ} load={load}/>{!cs.length&&!busy&&<p className="inline-hint">Add a customer before adding a property.</p>}{busy?'Loading properties…':fp.length?<div className="record-list">{fp.map(p=><article className="record-card" key={p.id}><div className="record-main"><span className="property-icon"><MapPin size={20}/></span><div className="record-copy"><div className="record-title"><h3>{p.address}</h3><Status status={p.status}/></div><p className="property-location">{[p.city,p.state,p.zip_code].filter(Boolean).join(', ')}</p><div className="record-meta"><span><Users size={13}/>{name(p.customer_id)}</span><span>{Number(p.price_per_cut).toFixed(2)} per cut</span>{p.lawn_size!=null&&<span>{Number(p.lawn_size).toLocaleString()} sq ft</span>}</div>{p.notes&&<p className="record-notes">{p.notes}</p>}</div></div><div className="record-actions"><button className="secondary-button" onClick={()=>openP(p)}><Pencil size={13}/> Edit</button><button className="secondary-button" onClick={()=>void toggle('properties',p)}>{p.status==='active'?'Deactivate':'Reactivate'}</button></div></article>)}</div>:<Empty title="No properties yet" detail="Add a property after creating its customer."/>}</>}
+ {!['Overview','Customers','Properties'].includes(page)&&<div className="coming-soon panel"><div className="coming-icon"><Sprout size={24}/></div><p className="eyebrow">5H LAWN CARE</p><h1>{page}</h1><p>This section is next on our build plan. Customers and properties come first.</p><button className="primary-button" onClick={()=>go('Overview')}>Back to overview</button></div>}
+ </div></main>
+ {cOpen&&<Modal title={ce?'Edit customer':'Add a customer'} close={()=>setCO(false)} submit={saveC} saving={saving}><div className="form-grid"><Field label="First name" value={cf.first_name} set={v=>setCF({...cf,first_name:v})} required/><Field label="Last name" value={cf.last_name} set={v=>setCF({...cf,last_name:v})} required/><Field label="Phone" value={cf.phone} set={v=>setCF({...cf,phone:v})}/><Field label="Email" value={cf.email} set={v=>setCF({...cf,email:v})} type="email"/><label className="full-field">Notes<textarea rows={3} value={cf.notes} onChange={e=>setCF({...cf,notes:e.target.value})}/></label>{ce&&<label>Status<select value={cf.status} onChange={e=>setCF({...cf,status:e.target.value})}><option value="active">Active</option><option value="inactive">Inactive</option></select></label>}</div></Modal>}
+ {pOpen&&<Modal title={pe?'Edit property':'Add a property'} close={()=>setPO(false)} submit={saveP} saving={saving}><div className="form-grid"><label className="full-field">Customer<select required value={pf.customer_id} onChange={e=>setPF({...pf,customer_id:e.target.value})}><option value="">Choose customer</option>{cs.map(c=><option key={c.id} value={c.id}>{c.first_name} {c.last_name}</option>)}</select></label><Field label="Street address" value={pf.address} set={v=>setPF({...pf,address:v})} required wide/><Field label="City" value={pf.city} set={v=>setPF({...pf,city:v})}/><Field label="State" value={pf.state} set={v=>setPF({...pf,state:v})}/><Field label="ZIP code" value={pf.zip_code} set={v=>setPF({...pf,zip_code:v})}/><Field label="Price per cut" value={pf.price_per_cut} set={v=>setPF({...pf,price_per_cut:v})} type="number" required/><Field label="Lawn size (sq ft)" value={pf.lawn_size} set={v=>setPF({...pf,lawn_size:v})} type="number"/><label className="full-field">Service notes<textarea rows={3} value={pf.notes} onChange={e=>setPF({...pf,notes:e.target.value})} placeholder="Gate instructions, obstacles, preferences…"/></label>{pe&&<label>Status<select value={pf.status} onChange={e=>setPF({...pf,status:e.target.value})}><option value="active">Active</option><option value="inactive">Inactive</option></select></label>}</div></Modal>}
+ </div>
 }
-
-function Metric({ title, value, note, icon, tone }: { title: string; value: string; note: string; icon: React.ReactNode; tone: string }) {
-  return <article className="metric-card"><div className="metric-top"><span>{title}</span><span className={`metric-icon ${tone}`}>{icon}</span></div><div className="metric-value">{value}</div><p>{note}</p></article>
-}
-
-function App() {
-  return <><Show when="signed-in"><Dashboard /></Show><Show when="signed-out"><div className="signin-screen"><div className="signin-brand"><div className="brand-mark">5H</div><p className="eyebrow">QUALITY YOU CAN SEE</p><h1>Your business, in good hands.</h1><p>Sign in to manage your customers, properties, mowing schedule, and payments.</p></div><SignIn routing="hash" /></div></Show></>
-}
-
+function Metric({title,value,note}:{title:string;value:string;note:string}){return <article className="metric-card"><div className="metric-top"><span>{title}</span><span className="metric-icon green"><Users size={17}/></span></div><div className="metric-value">{value}</div><p>{note}</p></article>}
+function Status({status}:{status:string}){return <span className={'status-pill '+(status==='active'?'status-active':'status-inactive')}>{status}</span>}
+function Heading({title,detail,action,disabled=false}:{title:string;detail:string;action:()=>void;disabled?:boolean}){return <div className="section-heading"><div><p className="eyebrow">5H LAWN CARE</p><h1>{title}</h1><p className="subheading">{detail}</p></div><button className="primary-button" disabled={disabled} onClick={action}><Plus size={16}/> Add {title==='Customers'?'customer':'property'}</button></div>}
+function Toolbar({q,setQ,load}:{q:string;setQ:(s:string)=>void;load:()=>void}){return <div className="toolbar"><div className="search-box"><Search size={17}/><input placeholder="Search…" value={q} onChange={e=>setQ(e.target.value)}/></div><button className="secondary-button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>}
+function Empty({title,detail,onAdd}:{title:string;detail:string;onAdd?:()=>void}){return <div className="panel empty-state"><Users size={24}/><strong>{title}</strong><span>{detail}</span>{onAdd&&<button className="primary-button" onClick={onAdd}><Plus size={15}/> Add customer</button>}</div>}
+function Field({label,value,set,type='text',required=false,wide=false}:{label:string;value:string;set:(s:string)=>void;type?:string;required?:boolean;wide?:boolean}){return <label className={wide?'full-field':''}>{label}<input type={type} required={required} min={type==='number'?'0':undefined} step={label==='Price per cut'?'0.01':undefined} value={value} onChange={e=>set(e.target.value)}/></label>}
+function Modal({title,close,submit,saving,children}:{title:string;close:()=>void;submit:(e:React.FormEvent)=>void;saving:boolean;children:React.ReactNode}){return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><form className="edit-modal" onSubmit={submit}><div className="modal-heading"><div><p className="eyebrow">5H LAWN CARE</p><h2>{title}</h2></div><button type="button" className="icon-button" onClick={close}><X size={20}/></button></div>{children}<div className="modal-actions"><button type="button" className="secondary-button" onClick={close}>Cancel</button><button className="primary-button" disabled={saving}><Save size={15}/>{saving?'Saving…':'Save'}</button></div></form></div>}
+function App(){return <><Show when="signed-in"><Dashboard/></Show><Show when="signed-out"><div className="signin-screen"><div className="signin-brand"><div className="brand-mark">5H</div><p className="eyebrow">QUALITY YOU CAN SEE</p><h1>Your business, in good hands.</h1><p>Sign in to manage your customers, properties, mowing schedule, and payments.</p></div><SignIn routing="hash"/></div></Show></>}
 export default App
