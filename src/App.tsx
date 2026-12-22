@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useState} from 'react'
 import {Show,SignIn,UserButton,useAuth,useUser} from '@clerk/react'
 import {Plus,Search,RefreshCw,Pencil,Home,Phone,Mail,MapPin,Users,CalendarDays,Wallet,ClipboardList,Sprout,Leaf,Settings2,Menu,X,Check,Save} from 'lucide-react'
 import {createOwnerSupabaseClient} from './lib/supabase'
+import Scheduling from './components/Scheduling'
 type C={id:string;first_name:string;last_name:string;phone:string|null;email:string|null;notes:string|null;status:string}
 type P={id:string;customer_id:string;address:string;city:string|null;state:string|null;zip_code:string|null;price_per_cut:number;lawn_size:number|null;notes:string|null;status:string}
 type J={id:string;property_id:string;service_plan_id:string|null;scheduled_date:string;completed_date:string|null;status:'scheduled'|'completed'|'skipped'|'cancelled';price:number;service_notes:string|null;extra_services:any}
