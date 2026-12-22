@@ -38,12 +38,23 @@ export default function Scheduling({db,userId,properties,customers}:Props){
   if(job.status!=='scheduled')return;setSaving(true);setError('');const stamp=new Date().toISOString(),completed=finalStatus==='completed'?today():null
   const update=await db.from('jobs').update({status:finalStatus,completed_date:completed,updated_at:stamp}).eq('id',job.id).eq('status','scheduled')
   if(update.error){setError(update.error.message);setSaving(false);return}
+  if(finalStatus==='completed'){
+   const existingInvoice=await db.from('invoices').select('id').eq('job_id',job.id).maybeSingle()
+   if(existingInvoice.error){setError('Job completed, but invoice status could not be checked: '+existingInvoice.error.message);setSaving(false);await load();return}
+   if(!existingInvoice.data){
+    const latest=await db.from('invoices').select('invoice_number').order('invoice_number',{ascending:false}).limit(1).maybeSingle()
+    if(latest.error){setError('Job completed, but invoice number could not be prepared: '+latest.error.message);setSaving(false);await load();return}
+    const invoiceNumber=Number(latest.data?.invoice_number||0)+1
+    const invoice=await db.from('invoices').insert({owner_id:userId,job_id:job.id,invoice_number:invoiceNumber,amount:Number(job.price),status:'unpaid',invoice_date:completed||today()})
+    if(invoice.error){setError('Job completed, but the invoice could not be created: '+invoice.error.message+' You can retry from Invoices.');setSaving(false);await load();return}
+   }
+  }
   if(job.service_plan_id){const plan=plans.find(p=>p.id===job.service_plan_id);if(plan?.active){const frequency=plan.frequency,following=nextDate(finalStatus==='completed'&&completed?completed:job.scheduled_date,frequency,plan.interval_days);const existing=await db.from('jobs').select('id').eq('service_plan_id',plan.id).eq('scheduled_date',following).maybeSingle()
    if(existing.error){setError(existing.error.message);setSaving(false);await load();return}
    if(!existing.data){const nextJob={owner_id:userId,property_id:job.property_id,service_plan_id:plan.id,scheduled_date:following,completed_date:null,status:'scheduled',price:job.price,service_notes:job.service_notes,extra_services:[],created_at:stamp,updated_at:stamp};const insert=await db.from('jobs').insert(nextJob);if(insert.error){setError('Job status updated, but the next visit could not be created: '+insert.error.message);setSaving(false);await load();return}}
    const planUpdate=await db.from('service_plans').update({next_service_date:following,updated_at:stamp}).eq('id',plan.id);if(planUpdate.error)setError('Job status updated, but the plan date could not be updated: '+planUpdate.error.message)
   }}
-  if(!error)setMessage(finalStatus==='completed'?'Job marked complete. No invoice has been created yet.':'Job skipped. No invoice has been created.');setSaving(false);await load()
+  if(!error)setMessage(finalStatus==='completed'?'Job marked complete and invoice created.':'Job skipped. No invoice was created.');setSaving(false);await load()
  }
  async function cancel(job:Job){if(!window.confirm('Cancel this scheduled job?'))return;setSaving(true);const r=await db.from('jobs').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',job.id).eq('status','scheduled');if(r.error)setError(r.error.message);else setMessage('Job cancelled.');setSaving(false);await load()}
  async function saveReschedule(e:React.FormEvent){e.preventDefault();if(!editing||!rescheduleDate)return;setSaving(true);const r=await db.from('jobs').update({scheduled_date:rescheduleDate,updated_at:new Date().toISOString()}).eq('id',editing.id).eq('status','scheduled');if(r.error)setError(r.error.message);else{setEditing(null);setMessage('Job rescheduled.')}setSaving(false);await load()}
