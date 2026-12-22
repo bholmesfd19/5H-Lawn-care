@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
-import {Check,Plus,RefreshCw,Wallet,X,Receipt,AlertCircle,Printer} from 'lucide-react'
+import {Check,Plus,RefreshCw,Wallet,X,Receipt,AlertCircle,Printer,Share2} from 'lucide-react'
+import {jsPDF} from 'jspdf'
 
 type Customer={id:string;first_name:string;last_name:string;email?:string|null;phone?:string|null}
 type Property={id:string;customer_id:string;address:string;city:string|null;state:string|null}
@@ -42,6 +43,55 @@ export default function Billing({db,userId,properties,customers}:Props){
    ${i.notes?'<p><strong>Notes:</strong> '+escapeHtml(i.notes)+'</p>':''}<footer class="thanks">Thank you for choosing 5H Lawn Care!</footer></main><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);
   w.document.close();
  }
+ async function shareInvoicePdf(i:Invoice,job:Job|undefined){
+  try{
+   const property=properties.find(p=>p.id===job?.property_id);
+   const customer=customers.find(c=>c.id===property?.customer_id);
+   const invoicePayments=payments.filter(p=>p.invoice_id===i.id);
+   const paidAmount=paid(i.id),balance=outstanding(i);
+   const address=[property?.address,property?.city,property?.state].filter(Boolean).join(', ');
+   const doc=new jsPDF({unit:'mm',format:'a4'});
+   const left=18,right=192;let y=20;
+   const line=(label:string,value:string,size=10)=>{doc.setFont('helvetica','normal');doc.setFontSize(size);doc.setTextColor(90,105,93);doc.text(label,left,y);doc.setTextColor(38,55,43);doc.text(value,right,y,{align:'right'});y+=7};
+   doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y);
+   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(104,120,106);doc.text('QUALITY YOU CAN SEE',left,y+6);
+   doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(41,75,52);doc.text('INVOICE #'+i.invoice_number,right,y,{align:'right'});
+   y+=19;doc.setDrawColor(41,75,52);doc.setLineWidth(0.8);doc.line(left,y,right,y);y+=12;
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(115,132,118);doc.text('BILL TO',left,y);doc.text('SERVICE DETAILS',105,y);y+=7;
+   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(38,55,43);doc.text(customer?customer.first_name+' '+customer.last_name:'Customer',left,y);
+   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(doc.splitTextToSize(address||'Property',75),left,y+6);
+   if(customer?.email)doc.text(customer.email,left,y+15);
+   if(customer?.phone)doc.text(customer.phone,left,y+21);
+   doc.setFontSize(10);doc.text('Completed lawn service',105,y);doc.setFontSize(9);doc.setTextColor(100,115,102);
+   doc.text('Service date: '+dateLabel(job?.completed_date||i.invoice_date),105,y+7);
+   doc.text('Invoice date: '+dateLabel(i.invoice_date),105,y+14);
+   y+=37;doc.setFillColor(242,246,240);doc.rect(left,y,right-left,10,'F');
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(75,91,77);doc.text('DESCRIPTION',left+3,y+7);doc.text('AMOUNT',right-3,y+7,{align:'right'});
+   y+=17;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(38,55,43);
+   doc.text(doc.splitTextToSize('Lawn care service — '+(property?.address||'Property'),115),left+3,y);doc.text(money(Number(i.amount)),right-3,y,{align:'right'});y+=17;
+   doc.setDrawColor(225,232,224);doc.line(left,y,right,y);y+=10;
+   line('Invoice total',money(Number(i.amount)));line('Payments received',money(paidAmount));
+   doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(41,75,52);doc.text('BALANCE DUE',left,y);doc.text(money(balance),right,y,{align:'right'});y+=13;
+   if(invoicePayments.length){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(41,75,52);doc.text('PAYMENT HISTORY',left,y);y+=7;
+    invoicePayments.forEach(p=>{if(y>270){doc.addPage();y=20}doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(65,80,68);doc.text(dateLabel(p.payment_date)+' · '+p.payment_method.replace('_',' ')+(p.reference_number?' · '+p.reference_number:''),left,y);doc.text(money(Number(p.amount)),right,y,{align:'right'});y+=6});
+   }
+   if(i.notes){y+=5;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(65,80,68);const noteLines=doc.splitTextToSize('Notes: '+i.notes,174);if(y+noteLines.length*5>275){doc.addPage();y=20}doc.text(noteLines,left,y);y+=noteLines.length*5}
+   doc.setFontSize(9);doc.setTextColor(112,128,114);doc.text('Thank you for choosing 5H Lawn Care!',105,282,{align:'center'});
+   const blob=doc.output('blob');
+   const file=new File([blob],'5H-Lawn-Care-Invoice-'+i.invoice_number+'.pdf',{type:'application/pdf'});
+   const shareNav=navigator as Navigator & {canShare?:(data:{files:File[]})=>boolean};
+   if(navigator.share&&shareNav.canShare?.({files:[file]})){
+    await navigator.share({files:[file],title:'5H Lawn Care Invoice #'+i.invoice_number,text:'Invoice from 5H Lawn Care.'});
+    setMessage('Invoice ready to share.');
+   }else{
+    doc.save('5H-Lawn-Care-Invoice-'+i.invoice_number+'.pdf');
+    setMessage('Invoice PDF downloaded. You can attach it to a text or email.');
+   }
+  }catch(err){
+   if(err instanceof Error&&err.name==='AbortError')return;
+   setError('Could not prepare the invoice PDF. Please try Print / Save PDF instead.');
+  }
+ }
  function startPayment(i:Invoice){setSelected(i);setForm({amount:outstanding(i).toFixed(2),payment_method:'cash',payment_date:today(),reference_number:'',notes:''});setError('')}
  async function savePayment(e:React.FormEvent){e.preventDefault();if(!selected)return;const amount=Number(form.amount),remaining=outstanding(selected);if(!Number.isFinite(amount)||amount<=0||amount>remaining+0.001){setError('Enter a payment greater than $0 and no more than the remaining balance.');return}setSaving(true);setError('');const r=await db.from('payments').insert({owner_id:userId,invoice_id:selected.id,amount,payment_method:form.payment_method,payment_date:form.payment_date,reference_number:form.reference_number||null,notes:form.notes||null});if(r.error){setError(r.error.message);setSaving(false);return}const newPaid=paid(selected.id)+amount;const status=newPaid>=Number(selected.amount)-0.001?'paid':'partial';const u=await db.from('invoices').update({status,updated_at:new Date().toISOString()}).eq('id',selected.id);if(u.error)setError('Payment saved, but invoice status could not be updated: '+u.error.message);else setMessage('Payment recorded.');setSelected(null);await load();setSaving(false)}
  async function setVoid(i:Invoice){if(!window.confirm('Void invoice #'+i.invoice_number+'? This does not delete its payment history.'))return;setSaving(true);const r=await db.from('invoices').update({status:'void',updated_at:new Date().toISOString()}).eq('id',i.id);if(r.error)setError(r.error.message);else setMessage('Invoice voided.');await load();setSaving(false)}
@@ -51,7 +101,7 @@ export default function Billing({db,userId,properties,customers}:Props){
   <div className="schedule-summary"><div className="schedule-stat"><span>Outstanding balance</span><strong>{money(totals.outstanding)}</strong></div><div className="schedule-stat"><span>Payments recorded</span><strong>{money(totals.paid)}</strong></div><div className="schedule-stat"><span>Open invoices</span><strong>{invoices.filter(i=>i.status==='unpaid'||i.status==='partial').length}</strong></div></div>
   {missing.length>0&&<div className="panel billing-missing"><div><strong>{missing.length} completed {missing.length===1?'job has':'jobs have'} no invoice yet</strong><p>Use this recovery option if an invoice could not be created when the job was completed.</p></div><div className="billing-missing-list">{missing.map(j=><div key={j.id}><span>{propertyName(j.property_id)} · {customerName(j.property_id)} · {money(j.price)}</span><button className="secondary-button" disabled={saving} onClick={()=>void createInvoice(j)}><Plus size={13}/> {saving?'Creating…':'Create invoice'}</button></div>)}</div></div>}
   <div className="schedule-toolbar"><div><h2>Invoice history</h2><p>{invoices.length} invoices on file</p></div></div>
-  {busy?<div className="panel schedule-empty">Loading invoices…</div>:invoices.length===0?<div className="panel schedule-empty"><Receipt size={27}/><strong>No invoices yet</strong><span>Mark a scheduled job complete to create its invoice automatically.</span></div>:<div className="billing-list">{invoices.map(i=>{const job=jobs.find(j=>j.id===i.job_id);const balance=outstanding(i);return <article className="billing-card" key={i.id}><div className="billing-main"><div className="billing-icon"><Wallet size={19}/></div><div className="billing-copy"><div className="schedule-job-title"><strong>Invoice #{i.invoice_number} · {propertyName(job?.property_id||'')}</strong><span className={'job-status status-'+i.status}>{i.status}</span></div><span>{customerName(job?.property_id||'')} · {dateLabel(i.invoice_date)}</span><small>Invoice total {money(i.amount)} · Paid {money(paid(i.id))} · Balance {money(balance)}</small></div></div><div className="billing-actions">{<button className="secondary-button" disabled={saving} onClick={()=>printInvoice(i,job)}><Printer size={13}/> Print / Save PDF</button>}{i.status!=='void'&&balance>0&&<button className="primary-button" disabled={saving} onClick={()=>startPayment(i)}><Plus size={13}/> Record payment</button>}{i.status!=='void'&&<button className="secondary-button" disabled={saving} onClick={()=>void setVoid(i)}>Void</button>}</div>{payments.filter(p=>p.invoice_id===i.id).length>0&&<div className="payment-history">{payments.filter(p=>p.invoice_id===i.id).map(p=><span key={p.id}>{dateLabel(p.payment_date)} · {p.payment_method.replace('_',' ')} · {money(p.amount)}{p.reference_number?' · '+p.reference_number:''}</span>)}</div>}</article>})}</div>}
+  {busy?<div className="panel schedule-empty">Loading invoices…</div>:invoices.length===0?<div className="panel schedule-empty"><Receipt size={27}/><strong>No invoices yet</strong><span>Mark a scheduled job complete to create its invoice automatically.</span></div>:<div className="billing-list">{invoices.map(i=>{const job=jobs.find(j=>j.id===i.job_id);const balance=outstanding(i);return <article className="billing-card" key={i.id}><div className="billing-main"><div className="billing-icon"><Wallet size={19}/></div><div className="billing-copy"><div className="schedule-job-title"><strong>Invoice #{i.invoice_number} · {propertyName(job?.property_id||'')}</strong><span className={'job-status status-'+i.status}>{i.status}</span></div><span>{customerName(job?.property_id||'')} · {dateLabel(i.invoice_date)}</span><small>Invoice total {money(i.amount)} · Paid {money(paid(i.id))} · Balance {money(balance)}</small></div></div><div className="billing-actions">{<button className="secondary-button" disabled={saving} onClick={()=>void shareInvoicePdf(i,job)}><Share2 size={13}/> Share / Download PDF</button>}<button className="secondary-button" disabled={saving} onClick={()=>printInvoice(i,job)}><Printer size={13}/> Print</button>{i.status!=='void'&&balance>0&&<button className="primary-button" disabled={saving} onClick={()=>startPayment(i)}><Plus size={13}/> Record payment</button>}{i.status!=='void'&&<button className="secondary-button" disabled={saving} onClick={()=>void setVoid(i)}>Void</button>}</div>{payments.filter(p=>p.invoice_id===i.id).length>0&&<div className="payment-history">{payments.filter(p=>p.invoice_id===i.id).map(p=><span key={p.id}>{dateLabel(p.payment_date)} · {p.payment_method.replace('_',' ')} · {money(p.amount)}{p.reference_number?' · '+p.reference_number:''}</span>)}</div>}</article>})}</div>}
   {selected&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}><form className="edit-modal" onSubmit={savePayment}><div className="modal-heading"><div><p className="eyebrow">INVOICE #{selected.invoice_number}</p><h2>Record a payment</h2></div><button type="button" className="icon-button" onClick={()=>setSelected(null)}><X size={20}/></button></div><div className="form-grid"><label>Payment amount<input type="number" min="0.01" max={outstanding(selected)} step="0.01" required value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></label><label>Payment method<select value={form.payment_method} onChange={e=>setForm({...form,payment_method:e.target.value as Payment['payment_method']})}><option value="cash">Cash</option><option value="cash_app">Cash App</option><option value="check">Check</option></select></label><label>Payment date<input type="date" required value={form.payment_date} onChange={e=>setForm({...form,payment_date:e.target.value})}/></label><label>Reference / check number<input value={form.reference_number} onChange={e=>setForm({...form,reference_number:e.target.value})}/></label><label className="full-field">Notes<textarea rows={3} value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})}/></label></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSelected(null)}>Cancel</button><button className="primary-button" disabled={saving}>{saving?'Saving…':'Save payment'}</button></div></form></div>}
  </section>
 }
