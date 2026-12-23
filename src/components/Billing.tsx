@@ -46,9 +46,9 @@ export default function Billing({db,userId,properties,customers,logoUrl}:Props){
   if(!statementData||!statementCustomer)return
   const doc=new jsPDF({unit:'mm',format:'a4'});const left=18,right=192;let y=20
   const logo=await imageDataUrl(logoUrl);if(logo){try{doc.addImage(logo,'AUTO',left,y-3,28,18,'business-logo','FAST')}catch{}}
-  doc.setFont('helvetica','bold');doc.setFontSize(21);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y)
-  doc.setFontSize(17);doc.text('CUSTOMER STATEMENT',right,y,{align:'right'})
-  y+=9;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(95,110,98);doc.text('QUALITY YOU CAN SEE',left,y)
+  if(!logo){doc.setFont('helvetica','bold');doc.setFontSize(21);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y)}
+  doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(41,75,52);doc.text('CUSTOMER STATEMENT',right,y,{align:'right'})
+  y+=9;if(!logo){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(95,110,98);doc.text('QUALITY YOU CAN SEE',left,y)}
   doc.text(dateLabel(statementStart)+' – '+dateLabel(statementEnd),right,y,{align:'right'})
   y+=10;doc.setDrawColor(41,75,52);doc.line(left,y,right,y);y+=10
   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(38,55,43);doc.text(statementCustomer.first_name+' '+statementCustomer.last_name,left,y);y+=6
