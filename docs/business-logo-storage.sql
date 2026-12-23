@@ -1,7 +1,7 @@
 -- 5H Lawn Care business logo storage
 -- Run this once in Supabase Dashboard > SQL Editor.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('business-assets', 'business-assets', true, 2097152, array['image/png','image/jpeg','image/webp'])
+values ('business-assets', 'business-assets', true, 2097152, array['image/png','image/jpeg'])
 on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
