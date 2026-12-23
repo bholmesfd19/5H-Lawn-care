@@ -80,7 +80,7 @@ export default function Billing({db,userId,properties,customers,logoUrl,business
   const invoicePayments=payments.filter(p=>p.invoice_id===i.id);
   const escapeHtml=(value:unknown)=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]||ch));
   const paidAmount=paid(i.id),balance=outstanding(i);
-  const address=[property?.address,property?.city,property?.state].filter(Boolean).join(', ');
+  const address=[property?.address,property?.city,property?.state].filter((line): line is string=>Boolean(line)).join(', ');
   const rows=invoicePayments.map(p=>'<tr><td>'+escapeHtml(dateLabel(p.payment_date))+'</td><td>'+escapeHtml(p.payment_method.replace('_',' '))+'</td><td>'+escapeHtml(p.reference_number||'—')+'</td><td class="money">'+money(Number(p.amount))+'</td></tr>').join('');
   const w=window.open('','_blank');
   if(!w){setError('Your browser blocked the invoice window. Allow pop-ups for this site and try again.');return}
@@ -101,14 +101,14 @@ export default function Billing({db,userId,properties,customers,logoUrl,business
    const customer=customers.find(c=>c.id===property?.customer_id);
    const invoicePayments=payments.filter(p=>p.invoice_id===i.id);
    const paidAmount=paid(i.id),balance=outstanding(i);
-   const address=[property?.address,property?.city,property?.state].filter(Boolean).join(', ');
+   const address=[property?.address,property?.city,property?.state].filter((line): line is string=>Boolean(line)).join(', ');
    const doc=new jsPDF({unit:'mm',format:'a4'});
    const left=18,right=192;let y=20;
    const logo=await imageDataUrl(logoUrl);if(logo){try{doc.addImage(logo,'AUTO',left,y-3,28,18,'business-logo','FAST')}catch{}}
    const line=(label:string,value:string,size=10)=>{doc.setFont('helvetica','normal');doc.setFontSize(size);doc.setTextColor(90,105,93);doc.text(label,left,y);doc.setTextColor(38,55,43);doc.text(value,right,y,{align:'right'});y+=7};
    if(!logo){doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(104,120,106);doc.text('QUALITY YOU CAN SEE',left,y+6)}
    doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(41,75,52);doc.text('INVOICE #'+i.invoice_number,right,y,{align:'right'});
-   const businessLines=[businessProfile?.address,businessProfile?.phone].filter(Boolean);if(businessLines.length){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(95,110,98);businessLines.forEach((line,index)=>doc.text(line,left,y+20+index*4))}
+   const businessLines=[businessProfile?.address,businessProfile?.phone].filter((line): line is string=>Boolean(line));if(businessLines.length){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(95,110,98);businessLines.forEach((line,index)=>doc.text(line,left,y+20+index*4))}
    y+=businessLines.length?27:19;doc.setDrawColor(41,75,52);doc.setLineWidth(0.8);doc.line(left,y,right,y);y+=12;
    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(115,132,118);doc.text('BILL TO',left,y);doc.text('SERVICE DETAILS',105,y);y+=7;
    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(38,55,43);doc.text(customer?customer.first_name+' '+customer.last_name:'Customer',left,y);
