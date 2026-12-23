@@ -1,6 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#17251d"/>
-  <path d="M92 350 256 112l164 238H92Z" fill="none" stroke="#d6e5d8" stroke-width="22" stroke-linejoin="round"/>
-  <path d="M153 350 256 200l103 150" fill="none" stroke="#d6e5d8" stroke-width="16" stroke-linejoin="round"/>
-  <text x="256" y="424" text-anchor="middle" font-family="Arial, sans-serif" font-size="104" font-weight="800" letter-spacing="-8" fill="#fff">5H</text>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f7d6a0"/><stop offset=".48" stop-color="#7b8555"/><stop offset=".72" stop-color="#243b25"/><stop offset="1" stop-color="#102018"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fff1bd" stop-opacity=".95"/><stop offset="1" stop-color="#f5c66c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mark" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e4e9df"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#sky)"/>
+  <circle cx="355" cy="150" r="150" fill="url(#sun)"/>
+  <path d="M0 265Q75 225 142 258T282 248T512 242V512H0Z" fill="#1c3824" opacity=".72"/>
+  <path d="M0 342Q90 315 170 345T330 333T512 326V512H0Z" fill="#142c1d"/>
+  <path d="M0 420Q80 390 155 416T310 407T512 398V512H0Z" fill="#102319"/>
+  <g fill="none" stroke="#72a64a" stroke-width="8" stroke-linecap="round">
+    <path d="M92 307Q226 310 365 254Q408 237 448 245"/>
+    <path d="M230 300q18-29 43-47M253 291q21-34 51-49M278 280q19-25 40-34"/>
+  </g>
+  <text x="256" y="282" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" letter-spacing="-17" fill="url(#mark)">5H</text>
+  <path d="M120 345H392" stroke="#8bb85b" stroke-width="4" opacity=".9"/>
+  <text x="256" y="389" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="700" letter-spacing="8" fill="#fff">LAWN CARE</text>
+  <text x="256" y="427" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="500" letter-spacing="3.2" fill="#e9eee4">QUALITY YOU CAN SEE</text>
 </svg>
