@@ -62,7 +62,7 @@ export default function DailyOperations({db,userId,properties,customers,onNaviga
   <div className="today-summary-grid">
    <div className="today-summary-card"><span>Today's jobs</span><strong>{busy?'…':todayJobs.length}</strong><small>{money(plannedValue)} scheduled value</small></div>
    <div className="today-summary-card"><span>Completed today</span><strong>{busy?'…':completedToday.length}</strong><small>{money(completedToday.reduce((s,j)=>s+Number(j.price||0),0))} completed work</small></div>
-   <div className={'today-summary-card '+(overdueJobs.length?'today-summary-warning':'')}><span>Past-due jobs</span><strong>{busy?'…':overdueJobs.length}</strong><small>{overdueJobs.length?'Need to be completed or rescheduled':'You're all caught up'}</small></div>
+   <div className={'today-summary-card '+(overdueJobs.length?'today-summary-warning':'')}><span>Past-due jobs</span><strong>{busy?'…':overdueJobs.length}</strong><small>{overdueJobs.length?'Need to be completed or rescheduled':"You're all caught up"}</small></div>
   </div>
   <div className="today-action-row">
    <button className="action-card" onClick={()=>onNavigate('Routes')}><span className="action-icon green-bg"><Route size={17}/></span><span><strong>Open today's route</strong><small>Review stop order and map</small></span><ArrowRight size={15}/></button>
