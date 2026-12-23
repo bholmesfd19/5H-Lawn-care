@@ -7,12 +7,13 @@ type Property={id:string;customer_id:string;address:string;city:string|null;stat
 type Job={id:string;property_id:string;scheduled_date:string;completed_date:string|null;status:string;price:number}
 type Invoice={id:string;job_id:string;invoice_number:number;amount:number;status:'unpaid'|'partial'|'paid'|'void';invoice_date:string;due_date:string|null;notes:string|null}
 type Payment={id:string;invoice_id:string;amount:number;payment_method:'cash'|'cash_app'|'check';payment_date:string;reference_number:string|null;notes:string|null}
-type Props={db:any;userId:string;properties:Property[];customers:Customer[]}
+type Props={db:any;userId:string;properties:Property[];customers:Customer[];logoUrl?:string}
 type StatementRow={date:string;description:string;charge:number;payment:number}
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 const money=(n:number)=>'$'+Number(n||0).toFixed(2)
 const dateLabel=(s:string)=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
-export default function Billing({db,userId,properties,customers}:Props){
+async function imageDataUrl(url?:string){if(!url)return null;try{const response=await fetch(url);if(!response.ok)return null;const blob=await response.blob();return await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read logo'));reader.readAsDataURL(blob)})}catch{return null}}
+export default function Billing({db,userId,properties,customers,logoUrl}:Props){
  const [invoices,setInvoices]=useState<Invoice[]>([]),[payments,setPayments]=useState<Payment[]>([]),[jobs,setJobs]=useState<Job[]>([]),[busy,setBusy]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[selected,setSelected]=useState<Invoice|null>(null),[editingInvoice,setEditingInvoice]=useState<Invoice|null>(null),[editForm,setEditForm]=useState({amount:'',due_date:today(),notes:''}),[form,setForm]=useState({amount:'',payment_method:'cash' as Payment['payment_method'],payment_date:today(),reference_number:'',notes:''}),[statementCustomerId,setStatementCustomerId]=useState(''),[statementStart,setStatementStart]=useState(()=>today().slice(0,7)+'-01'),[statementEnd,setStatementEnd]=useState(today())
  const load=useCallback(async()=>{setBusy(true);setError('');const [i,p,j]=await Promise.all([db.from('invoices').select('*').order('invoice_date',{ascending:false}),db.from('payments').select('*').order('payment_date',{ascending:false}),db.from('jobs').select('*').eq('status','completed').order('completed_date',{ascending:false})]);if(i.error)setError(i.error.message);else setInvoices((i.data||[]) as Invoice[]);if(p.error)setError(p.error.message);else setPayments((p.data||[]) as Payment[]);if(j.error)setError(j.error.message);else setJobs((j.data||[]) as Job[]);setBusy(false)},[db])
  useEffect(()=>{void load()},[load])
@@ -41,12 +42,13 @@ export default function Billing({db,userId,properties,customers}:Props){
   return {opening,charges,paidInPeriod,closing:Math.max(0,opening+charges-paidInPeriod),rows,invoiceCount:periodInvoices.length,paymentCount:periodPayments.length}
  },[statementCustomerId,statementStart,statementEnd,invoices,payments,jobs,properties])
  const statementCustomer=customers.find(c=>c.id===statementCustomerId)
- function downloadStatement(){
+ async function downloadStatement(){
   if(!statementData||!statementCustomer)return
   const doc=new jsPDF({unit:'mm',format:'a4'});const left=18,right=192;let y=20
-  doc.setFont('helvetica','bold');doc.setFontSize(21);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y)
-  doc.setFontSize(17);doc.text('CUSTOMER STATEMENT',right,y,{align:'right'})
-  y+=9;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(95,110,98);doc.text('QUALITY YOU CAN SEE',left,y)
+  const logo=await imageDataUrl(logoUrl);if(logo){try{doc.addImage(logo,'AUTO',left,y-3,28,18,'business-logo','FAST')}catch{}}
+  if(!logo){doc.setFont('helvetica','bold');doc.setFontSize(21);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y)}
+  doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(41,75,52);doc.text('CUSTOMER STATEMENT',right,y,{align:'right'})
+  y+=9;if(!logo){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(95,110,98);doc.text('QUALITY YOU CAN SEE',left,y)}
   doc.text(dateLabel(statementStart)+' – '+dateLabel(statementEnd),right,y,{align:'right'})
   y+=10;doc.setDrawColor(41,75,52);doc.line(left,y,right,y);y+=10
   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(38,55,43);doc.text(statementCustomer.first_name+' '+statementCustomer.last_name,left,y);y+=6
@@ -101,9 +103,9 @@ export default function Billing({db,userId,properties,customers}:Props){
    const address=[property?.address,property?.city,property?.state].filter(Boolean).join(', ');
    const doc=new jsPDF({unit:'mm',format:'a4'});
    const left=18,right=192;let y=20;
+   const logo=await imageDataUrl(logoUrl);if(logo){try{doc.addImage(logo,'AUTO',left,y-3,28,18,'business-logo','FAST')}catch{}}
    const line=(label:string,value:string,size=10)=>{doc.setFont('helvetica','normal');doc.setFontSize(size);doc.setTextColor(90,105,93);doc.text(label,left,y);doc.setTextColor(38,55,43);doc.text(value,right,y,{align:'right'});y+=7};
-   doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y);
-   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(104,120,106);doc.text('QUALITY YOU CAN SEE',left,y+6);
+   if(!logo){doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(104,120,106);doc.text('QUALITY YOU CAN SEE',left,y+6)}
    doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(41,75,52);doc.text('INVOICE #'+i.invoice_number,right,y,{align:'right'});
    y+=19;doc.setDrawColor(41,75,52);doc.setLineWidth(0.8);doc.line(left,y,right,y);y+=12;
    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(115,132,118);doc.text('BILL TO',left,y);doc.text('SERVICE DETAILS',105,y);y+=7;
