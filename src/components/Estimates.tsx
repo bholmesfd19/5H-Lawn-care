@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
-import {Plus,RefreshCw,Pencil,Trash2,Printer,Mail,Check,FileText,ArrowRight} from 'lucide-react'
+import {Plus,Pencil,Trash2,Printer,Mail,Check,FileText,ArrowRight} from 'lucide-react'
 
 type Customer={id:string;first_name:string;last_name:string;email?:string|null;phone?:string|null}
 type Property={id:string;customer_id:string;address:string;city:string|null;state:string|null;status:string}
