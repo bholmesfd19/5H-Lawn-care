@@ -45,7 +45,7 @@ export default function Scheduling({db,userId,properties,customers}:Props){
     const latest=await db.from('invoices').select('invoice_number').order('invoice_number',{ascending:false}).limit(1).maybeSingle()
     if(latest.error){setError('Job completed, but invoice number could not be prepared: '+latest.error.message);setSaving(false);await load();return}
     const invoiceNumber=Number(latest.data?.invoice_number||0)+1
-    const invoice=await db.from('invoices').insert({owner_id:userId,job_id:job.id,invoice_number:invoiceNumber,amount:Number(job.price),status:'unpaid',invoice_date:completed||today()})
+    const invoice=await db.from('invoices').insert({owner_id:userId,job_id:job.id,invoice_number:invoiceNumber,amount:Number(job.price),status:'unpaid',invoice_date:completed||today(),due_date:completed||today()})
     if(invoice.error){setError('Job completed, but the invoice could not be created: '+invoice.error.message+' You can retry from Invoices.');setSaving(false);await load();return}
    }
   }
