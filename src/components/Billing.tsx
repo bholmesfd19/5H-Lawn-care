@@ -49,7 +49,7 @@ export default function Billing({db,userId,properties,customers,logoUrl,business
   if(!logo){doc.setFont('helvetica','bold');doc.setFontSize(21);doc.setTextColor(41,75,52);doc.text('5H LAWN CARE',left,y)}
   doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(41,75,52);doc.text('CUSTOMER STATEMENT',right,y,{align:'right'})
   y+=9;if(!logo){doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(95,110,98);doc.text('QUALITY YOU CAN SEE',left,y)}
-  const businessLines=[businessProfile?.address,businessProfile?.phone].filter(Boolean);if(businessLines.length){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(95,110,98);businessLines.forEach((line,index)=>doc.text(line,left,y+7+index*4))}
+  const businessLines=[businessProfile?.address,businessProfile?.phone].filter((line):line is string=>Boolean(line));if(businessLines.length){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(95,110,98);businessLines.forEach((line,index)=>doc.text(line,left,y+7+index*4))}
   doc.text(dateLabel(statementStart)+' – '+dateLabel(statementEnd),right,y,{align:'right'})
   y+=10;doc.setDrawColor(41,75,52);doc.line(left,y,right,y);y+=10
   doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(38,55,43);doc.text(statementCustomer.first_name+' '+statementCustomer.last_name,left,y);y+=6
