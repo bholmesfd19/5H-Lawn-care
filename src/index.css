@@ -233,3 +233,6 @@ h1,h2,p{margin-top:0}
 .logo-upload-actions{display:flex;gap:9px;flex-wrap:wrap}
 .logo-help{font-size:10px;line-height:1.6;color:#89948b;margin:0}
 @media(max-width:700px){.logo-settings-panel{padding:16px}.logo-preview-area{min-height:160px}.logo-upload-actions button{flex:1;justify-content:center}}
+
+/* Expense tracking */
+.expense-category-chip{font-size:10px;color:#657269;background:#f2f5ef;border-radius:20px;padding:4px 8px}
