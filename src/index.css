@@ -241,3 +241,36 @@ h1,h2,p{margin-top:0}
 .fleet-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .fleet-tabs button{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #e1e7df;border-radius:8px;background:#fff;color:#647267;font-size:11px;font-weight:650}
 .fleet-tabs button.active{background:#edf4e8;border-color:#cdddc5;color:#4e6d45}
+
+
+/* Estimates and quotes */
+.estimate-list{display:grid;gap:10px}
+.estimate-card{align-items:center}
+.estimate-card-total{font-size:15px;color:#304433;white-space:nowrap}
+.estimate-status{padding:5px 9px}
+.estimate-status.status-draft{background:#f1f3f0;color:#758176}
+.estimate-status.status-sent{background:#edf3f8;color:#64809a}
+.estimate-status.status-approved{background:#edf5e9;color:#5e7c50}
+.estimate-status.status-declined{background:#f8eeee;color:#a87676}
+.estimate-status.status-converted{background:#f1edf8;color:#7b6b9b}
+.estimate-detail{display:grid;gap:15px}
+.estimate-detail-items{display:grid}
+.estimate-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #edf0eb}
+.estimate-line>span{display:grid;gap:5px;font-size:12px;color:#354238}
+.estimate-line small{font-size:10px;color:#879288}
+.estimate-line strong{font-size:12px;color:#354238;white-space:nowrap}
+.estimate-total{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e6ebe4;padding-top:14px}
+.estimate-total span{font-size:12px;color:#647267}
+.estimate-total strong{font-size:20px;color:#304433}
+.estimate-notes{font-size:11px;line-height:1.6;color:#748174;white-space:pre-wrap}
+.estimate-items-editor{display:grid;gap:11px;margin-top:20px}
+.estimate-items-heading{display:flex;align-items:center;justify-content:space-between}
+.estimate-items-heading h3{font-size:13px;color:#354238;margin:0}
+.estimate-item-edit{display:grid;grid-template-columns:minmax(160px,1fr) 80px 110px 75px 28px;gap:9px;align-items:end;padding:12px;background:#f8faf6;border:1px solid #e8ece6;border-radius:9px}
+.estimate-item-edit label,.estimate-notes-field{display:grid;gap:6px;font-size:10px;color:#59675c;font-weight:650}
+.estimate-item-edit input,.estimate-notes-field textarea{width:100%;border:1px solid #e0e7de;border-radius:7px;padding:9px 10px;font:inherit;font-size:11px;color:#344238;background:#fff}
+.estimate-item-edit>strong{font-size:11px;color:#354238;text-align:right;padding-bottom:9px}
+.estimate-notes-field{margin-top:15px}
+.estimate-notes-field textarea{resize:vertical}
+.estimate-modal{width:min(100%,760px)}
+@media(max-width:700px){.estimate-card{align-items:flex-start}.estimate-card-total{padding-left:53px}.estimate-item-edit{grid-template-columns:minmax(0,1fr) 1fr 1fr 28px}.estimate-item-edit label:first-child{grid-column:1/-1}.estimate-item-edit>strong{grid-column:1/4;text-align:right}.estimate-item-edit button{grid-column:4;grid-row:2}}
