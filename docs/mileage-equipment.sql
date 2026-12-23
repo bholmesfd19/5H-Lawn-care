@@ -5,12 +5,14 @@ create table if not exists public.equipment (
  category text not null default 'Other',
  make_model text,
  current_hours numeric(10,1),
+ current_mileage numeric(10,1),
  serial_number text,
  purchase_date date,
  notes text,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now()
 );
+alter table public.equipment add column if not exists current_mileage numeric(10,1);
 create table if not exists public.maintenance_records (
  id uuid primary key default gen_random_uuid(),
  owner_id text not null default (auth.jwt() ->> 'sub'),
