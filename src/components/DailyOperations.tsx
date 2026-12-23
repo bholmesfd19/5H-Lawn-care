@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
-import {ArrowRight,CalendarDays,Check,Clock3,ExternalLink,MapPin,Navigation,RefreshCw,Route,ClipboardList,AlertCircle} from 'lucide-react'
+import {ArrowRight,CalendarDays,Check,MapPin,Navigation,RefreshCw,Route,ClipboardList,AlertCircle} from 'lucide-react'
 
 type Customer={id:string;first_name:string;last_name:string}
 type Property={id:string;customer_id:string;address:string;city:string|null;state:string|null;zip_code?:string|null;latitude?:number|null;longitude?:number|null;notes?:string|null}
