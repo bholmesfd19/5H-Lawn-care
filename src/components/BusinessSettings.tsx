@@ -1,9 +1,10 @@
-import {useRef,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {ImagePlus,Trash2,Upload,CheckCircle2,AlertCircle} from 'lucide-react'
 
 type Props={db:any;userId:string;logoUrl:string;onLogoChange:(url:string)=>void;businessProfile:{address:string;phone:string};onProfileChange:(profile:{address:string;phone:string})=>void}
 export default function BusinessSettings({db,userId,logoUrl,onLogoChange,businessProfile,onProfileChange}:Props){
  const input=useRef<HTMLInputElement>(null),[busy,setBusy]=useState(false),[savingProfile,setSavingProfile]=useState(false),[address,setAddress]=useState(businessProfile.address),[phone,setPhone]=useState(businessProfile.phone),[error,setError]=useState(''),[message,setMessage]=useState('')
+ useEffect(()=>{setAddress(businessProfile.address);setPhone(businessProfile.phone)},[businessProfile.address,businessProfile.phone])
  async function saveBusinessProfile(e:React.FormEvent){
   e.preventDefault();setSavingProfile(true);setError('');setMessage('')
   try{
