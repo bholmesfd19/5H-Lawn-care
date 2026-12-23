@@ -318,3 +318,48 @@ h1,h2,p{margin-top:0}
 .photo-pick{position:relative;overflow:hidden;cursor:pointer}
 .photo-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media(max-width:560px){.photo-upload-grid{grid-template-columns:1fr}}
+
+
+/* Daily operations workspace */
+.daily-operations{display:grid;gap:16px}
+.today-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.today-summary-card{display:grid;gap:7px;padding:17px;background:#fff;border:1px solid #e8ece6;border-radius:11px}
+.today-summary-card>span{font-size:11px;color:#829083;font-weight:650}
+.today-summary-card>strong{font-size:28px;line-height:1.1;color:#304433}
+.today-summary-card>small{font-size:10px;color:#929c93}
+.today-summary-warning{border-color:#eadfce;background:#fffdfa}
+.today-summary-warning>strong{color:#a16e38}
+.today-action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.today-action-row .action-card{min-width:0}
+.today-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:15px;align-items:start}
+.today-work-panel,.today-side-stack>.panel{min-width:0}
+.today-side-stack{display:grid;gap:14px}
+.today-count{font-size:10px;font-weight:750;color:#5f7657;background:#edf4e8;border-radius:20px;padding:6px 9px;white-space:nowrap}
+.warning-count{background:#fbf0e5;color:#a16e38}
+.today-job-list{display:grid}
+.today-job-card{display:flex;align-items:flex-start;gap:11px;padding:14px 0;border-top:1px solid #edf0eb}
+.today-job-marker{width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;background:#edf4e8;color:#66815b}
+.today-job-main{display:grid;gap:5px;min-width:0;flex:1}
+.today-job-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.today-job-title>strong{font-size:12px;color:#354238;overflow-wrap:anywhere}
+.today-job-main>span,.today-job-main>small{font-size:10px;color:#879288;line-height:1.5}
+.today-late-pill{font-size:9px;font-weight:750;color:#a15e3d;background:#fbf0e5;border-radius:20px;padding:4px 7px}
+.today-job-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:2px}
+.today-job-links a,.today-job-links button{display:inline-flex;align-items:center;gap:5px;border:0;padding:0;background:none;color:#5c7a53;font:inherit;font-size:10px;font-weight:650;text-decoration:none;cursor:pointer}
+.today-complete{flex-shrink:0;padding:8px 10px;font-size:10px}
+.today-empty{min-height:125px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#8b998c;font-size:10px;padding:18px}
+.today-empty strong{font-size:12px;color:#405143}
+.today-empty span{max-width:270px;line-height:1.5;color:#929c93}
+.today-upcoming-row,.today-completed-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf0eb}
+.today-upcoming-date{width:34px;height:36px;display:grid;place-content:center;text-align:center;flex-shrink:0;background:#f0f5ec;border-radius:8px}
+.today-upcoming-date strong{font-size:14px;line-height:1;color:#405b3b}
+.today-upcoming-date small{font-size:9px;color:#82917f;text-transform:uppercase}
+.today-upcoming-row>div:nth-child(2),.today-completed-row>div{display:grid;gap:4px;min-width:0;flex:1}
+.today-upcoming-row>div:nth-child(2)>strong,.today-completed-row strong{font-size:10px;color:#405143;overflow-wrap:anywhere}
+.today-upcoming-row>div:nth-child(2)>span,.today-completed-row span{font-size:9px;color:#929c93}
+.today-upcoming-row>b,.today-completed-row>b{font-size:10px;color:#536653;white-space:nowrap}
+.today-completed-row>svg{color:#6b895e;flex-shrink:0}
+.today-completed-panel>.text-button{margin-top:8px}
+.today-overdue-panel{border-color:#eadfce}
+@media(max-width:900px){.today-columns{grid-template-columns:1fr}}
+@media(max-width:700px){.today-summary-grid{gap:7px}.today-summary-card{padding:12px 10px;gap:6px}.today-summary-card>span{font-size:9px}.today-summary-card>strong{font-size:22px}.today-summary-card>small{font-size:9px;line-height:1.4}.today-action-row{grid-template-columns:1fr}.today-action-row .action-card{padding:12px}.today-job-card{flex-wrap:wrap}.today-job-main{min-width:calc(100% - 45px)}.today-complete{margin-left:43px}.today-job-links{gap:10px}}
