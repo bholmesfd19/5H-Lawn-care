@@ -7,18 +7,18 @@ export default function BusinessSettings({db,userId,logoUrl,onLogoChange}:Props)
  async function uploadLogo(file?:File){
   if(!file)return
   setError('');setMessage('')
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setError('Choose a PNG, JPG, or WebP image.');return}
+  if(!['image/png','image/jpeg'].includes(file.type)){setError('Choose a PNG or JPG image.');return}
   if(file.size>2*1024*1024){setError('The logo must be 2 MB or smaller.');return}
   setBusy(true)
   try{
-   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg'
+   const ext=file.type==='image/png'?'png':'jpg'
    const folder=userId
    const {data:existing}=await db.storage.from('business-assets').list(folder)
-   const old=(existing||[]).filter((x:any)=>x.name.startsWith('logo.')).map((x:any)=>folder+'/'+x.name)
-   if(old.length){const removed=await db.storage.from('business-assets').remove(old);if(removed.error)throw removed.error}
+   const old=(existing||[]).filter((x:any)=>x.name.startsWith('logo.')&&x.name!=='logo.'+ext).map((x:any)=>folder+'/'+x.name)
    const path=folder+'/logo.'+ext
    const uploaded=await db.storage.from('business-assets').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'})
    if(uploaded.error)throw uploaded.error
+   if(old.length){const removed=await db.storage.from('business-assets').remove(old);if(removed.error)throw removed.error}
    const {data}=db.storage.from('business-assets').getPublicUrl(path)
    onLogoChange(data.publicUrl+'?v='+Date.now())
    setMessage('Your business logo has been saved.')
@@ -44,7 +44,7 @@ export default function BusinessSettings({db,userId,logoUrl,onLogoChange}:Props)
    <div><p className="eyebrow">BUSINESS LOGO</p><h2>5H Lawn Care logo</h2><p className="subheading">Upload a logo to replace the 5H initials in the app and add your branding to invoices and statements.</p></div>
    <div className="logo-preview-area">{logoUrl?<img src={logoUrl} alt="Current 5H Lawn Care logo"/>:<div className="logo-placeholder"><ImagePlus size={30}/><strong>No logo uploaded</strong><span>Your logo preview will appear here.</span></div>}</div>
    <div className="logo-upload-actions"><input ref={input} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>void uploadLogo(e.target.files?.[0])}/><button className="primary-button" disabled={busy} onClick={()=>input.current?.click()}><Upload size={15}/>{busy?'Please wait…':logoUrl?'Replace logo':'Upload logo'}</button>{logoUrl&&<button className="secondary-button" disabled={busy} onClick={()=>void removeLogo()}><Trash2 size={14}/> Remove logo</button>}</div>
-   <p className="logo-help">PNG, JPG, or WebP · Maximum 2 MB. A square or horizontal image with a transparent or plain background works best. Your logo is saved to your business account and is available on desktop and mobile.</p>
+   <p className="logo-help">PNG or JPG · Maximum 2 MB. A square or horizontal image with a transparent or plain background works best. Your logo is saved to your business account and is available on desktop and mobile.</p>
   </div>
  </section>
 }
