@@ -7,14 +7,14 @@
 body{margin:0;min-width:320px;min-height:100vh}
 button{font:inherit;cursor:pointer}
 .app-shell{min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:#17251d;color:#eef3ed;padding:27px 18px 19px;display:flex;flex-direction:column;z-index:20}
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:#17251d;color:#eef3ed;padding:27px 18px 19px;display:flex;flex-direction:column;z-index:20;overflow:hidden}
 .brand{display:flex;align-items:center;gap:11px;padding:0 8px 37px}
 .brand-mark{width:43px;height:43px;border-radius:13px;background:#c6d9ad;color:#1e3527;display:grid;place-items:center;font-size:17px;font-weight:850;letter-spacing:-1px;flex-shrink:0}
 .brand strong{display:block;font-size:14px;letter-spacing:-.2px}
 .brand span{display:block;color:#93a397;font-size:9px;letter-spacing:1.35px;margin-top:4px;font-weight:700}
 .nav-label,.eyebrow{font-size:10px;font-weight:750;letter-spacing:1.35px}
 .nav-label{color:#84958a;padding:0 12px 12px}
-.nav-list{display:grid;gap:5px}
+.nav-list{display:grid;gap:5px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:3px;scrollbar-width:thin;scrollbar-color:#526858 transparent}.nav-list::-webkit-scrollbar{width:5px}.nav-list::-webkit-scrollbar-thumb{background:#526858;border-radius:8px}.nav-list::-webkit-scrollbar-track{background:transparent}
 .nav-item{width:100%;border:0;background:transparent;color:#b8c4bb;border-radius:9px;padding:11px 12px;display:flex;align-items:center;gap:12px;text-align:left;font-size:13px;font-weight:550;transition:.15s}
 .nav-item:hover{background:#26392d;color:white}
 .nav-item.active{background:#304a38;color:#e5f0df;box-shadow:inset 3px 0 #b8d19e}
