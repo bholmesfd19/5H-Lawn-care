@@ -32,7 +32,7 @@ function Dashboard(){
  useEffect(()=>{if(!userId)return;let active=true;const {data}=db.storage.from('business-assets').getPublicUrl(userId+'/business-profile.json');void fetch(data.publicUrl+'?v='+Date.now()).then(r=>r.ok?r.json():null).then(v=>{if(active&&v)setBusinessProfile({address:typeof v.address==='string'?v.address:'',phone:typeof v.phone==='string'?v.phone:''})}).catch(()=>{});return()=>{active=false}},[db,userId])
  const go=(s:S)=>{setPage(s);setQ('');setMsg('');setErr('');setMobile(false);if(s==='Customers')setSelectedCustomer(null)}
  const name=(id:string)=>{const c=cs.find(x=>x.id===id);return c?c.first_name+' '+c.last_name:'Unknown customer'}
- const fc=cs.filter(c=>(c.first_name+' '+c.last_name+' '+(c.phone||'')+' '+(c.email||'')).toLowerCase().includes(q.toLowerCase()))
+ const fc=cs.filter(c=>(c.first_name+' '+c.last_name+' '+(c.phone||'')+' '+(c.email||'')).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.last_name.localeCompare(b.last_name,undefined,{sensitivity:'base'})||a.first_name.localeCompare(b.first_name,undefined,{sensitivity:'base'}))
  const fp=ps.filter(p=>(p.address+' '+(p.city||'')+' '+name(p.customer_id)).toLowerCase().includes(q.toLowerCase()))
  const today=new Date();const todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');const monthKey=todayKey.slice(0,7)
  const upcomingJobs=jobs.filter(j=>j.status==='scheduled'&&j.scheduled_date>=todayKey).sort((a,b)=>a.scheduled_date.localeCompare(b.scheduled_date)).slice(0,5)
