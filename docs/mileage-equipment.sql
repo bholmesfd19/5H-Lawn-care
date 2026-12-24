@@ -13,6 +13,7 @@ create table if not exists public.equipment (
  updated_at timestamptz not null default now()
 );
 alter table public.equipment add column if not exists current_mileage numeric(10,1);
+alter table public.equipment add column if not exists year integer;
 create table if not exists public.maintenance_records (
  id uuid primary key default gen_random_uuid(),
  owner_id text not null default (auth.jwt() ->> 'sub'),
