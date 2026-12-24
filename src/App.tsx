@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
 import {Show,SignIn,UserButton,useAuth,useUser} from '@clerk/react'
-import {Plus,Search,RefreshCw,Pencil,Home,Phone,Mail,MapPin,Users,CalendarDays,Wallet,ClipboardList,Sprout,Leaf,Settings2,Menu,X,Check,Save,DollarSign,TrendingUp,CalendarCheck,Receipt,ArrowRight,Clock3,FileText,Route} from 'lucide-react'
+import {Plus,Search,RefreshCw,Pencil,Home,Phone,Mail,MapPin,Users,CalendarDays,Wallet,ClipboardList,Sprout,Settings2,Menu,X,Check,Save,DollarSign,TrendingUp,CalendarCheck,Receipt,ArrowRight,Clock3,FileText,Route} from 'lucide-react'
 import {createOwnerSupabaseClient} from './lib/supabase'
 import Scheduling from './components/Scheduling'
 import Billing from './components/Billing'
